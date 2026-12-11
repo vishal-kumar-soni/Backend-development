@@ -45,9 +45,9 @@
                     });
 
                     const verify = await res.json();
-
+                    const paymentId = response.razorpay_payment_id;
                     if(verify.success){
-                        window.location.href = "/payment-success";
+                        window.location.href = `/payment-success?paymentId=${paymentId}`;
                     }else{
                         alert("Payment verification failed");
                     }

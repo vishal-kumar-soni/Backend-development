@@ -7,6 +7,13 @@
 </head>
 <body>
     <h1>Payment successful</h1>
+    <h4>Payment Id: <span id="payment_id"></span></h4>
     <a href="/">Go back</a>
+
+    <script>
+        const payment_id = new URLSearchParams(window.location.search).get('paymentId');
+
+        document.querySelector("#payment_id").textContent = payment_id;
+    </script>
 </body>
 </html>
