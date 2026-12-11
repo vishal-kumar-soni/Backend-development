@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Razorpay payment</title>
+</head>
+<body>
+    <div>
+        <h1>Pay with Razorpay</h1>
+        Amount: <input type="number" id="pay-amount">
+        <button id="pay-btn">Pay</button>
+    </div>
+
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+    <script>
+        const theAmount = document.querySelector('#pay-amount');
+        const payBtn = document.querySelector('#pay-btn');
+
+        payBtn.addEventListener('click',async () => {
+            var amount = theAmount.value;
+
+            const order = await fetch('/create-order', { // Send a post request to the server at route /create-order
+                method:"POST",
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({amount: amount})
+            }).then(res => res.json());
+
+            var options = {
+                key:"<%=key %>",
+                amount: order.amount,
+                currency: order.currency,
+                name:"Vashtra",
+                description:"test transection",
+                order_id:order.id,
+                handler: async function (response){
+                    console.log(response);
+                    const res = await fetch('/verify-payment', {
+                        method:"POST",
+                        headers:{"Content-Type": "application/json" },
+                        body: JSON.stringify( response )
+                    });
+
+                    const verify = await res.json();
+
+                    if(verify.success){
+                        window.location.href = "/payment-success";
+                    }else{
+                        alert("Payment verification failed");
+                    }
+                }
+            }
+
+            const rzp1 = new Razorpay(options);
+            rzp1.open();
+        })
+    </script>
+</body>
+</html>
